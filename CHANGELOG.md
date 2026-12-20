@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **CI** — Fixed the Frida cleanup fixture’s module path and removed timing assumptions from the Cutter and JavaScript Inspector tests. The CLI and MCP contracts are unchanged.
+
 ## [6.8.0](https://github.com/morluto/rea/compare/rea-agents-6.7.0...rea-agents-6.8.0) (2026-10-25)
 
 ### Highlights

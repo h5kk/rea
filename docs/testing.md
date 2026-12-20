@@ -5,6 +5,9 @@ lane. Start with the commands below; use [real-toolchain lanes](#real-toolchain-
 for engine prerequisites and [client verification](client-verification.md) for
 installed-client and agent runs.
 
+See [Troubleshooting CI failures](wiki/ci-troubleshooting.md) to trace a
+failed check to a test and reproduce it locally.
+
 Historical verification records may refer to `experiments/analysis-efficiency`.
 Those experiment scripts are available in the [archived source tree](https://github.com/morluto/rea/tree/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency);
 they are not included in current checkouts. The retained [test support](https://github.com/morluto/rea/blob/main/tests/support/analysis-efficiency/README.md)
@@ -592,6 +595,9 @@ When producer order is unspecified, synchronize fixtures on the observed request
 or completion event. A filename, generated key, or fixed delay does not prove
 which item completed before cancellation. Preserve real producer ordering and
 use a controlled seam for the phase that needs deterministic failure.
+For example, two Cutter descriptors can close in the opposite order from
+which they opened. Pause the second close attempt so the first failure is
+recorded before cancelling the remaining operation.
 
 Packed bridge validation uses Python's standard-library AST and tar readers
 with `-I -S`: caller-local modules, `PYTHONPATH`, and site startup hooks must
@@ -634,6 +640,12 @@ When a file repeatedly validates the same MCP schemas, use
 keeps dialect and format validation. Keep sessions and connections scoped to
 each test; share immutable schema preparation through the fixture's validator
 dependency.
+
+When comparing MCP and direct observations against a loopback Inspector,
+finish both requests before compiling the SDK schema. Compilation can block
+the server long enough for an idle HTTP connection to expire. Validate the
+retained MCP response afterward and surface the direct error if the request
+fails.
 
 Artifact verification uses `artifactMcpCall` for both lifecycle and analysis
 calls. A fresh SDK client has no held tool listing, so a bare `callTool` can
