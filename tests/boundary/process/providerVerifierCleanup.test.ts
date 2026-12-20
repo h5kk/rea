@@ -57,7 +57,8 @@ const verifierFixture = async (provider: Provider) => {
 
   if (provider === "frida") {
     await mkdir(join(root, "dist", "frida"));
-    await mkdir(join(root, "dist", "contracts"));
+    const domain = join(root, "dist", "domain");
+    await mkdir(domain);
     await writeFile(
       join(root, "dist", "frida", "FridaInstrumentationManager.js"),
       `import { appendFile } from "node:fs/promises";
@@ -89,7 +90,7 @@ export class FridaInstrumentationManager {
 `,
     );
     await writeFile(
-      join(root, "dist", "contracts", "fridaRemoteAddress.js"),
+      join(domain, "fridaRemoteAddress.js"),
       "export const isValidFridaRemoteAddress = () => false;\n",
     );
   } else {
