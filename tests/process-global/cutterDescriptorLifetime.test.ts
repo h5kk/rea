@@ -9,7 +9,7 @@ const fault = vi.hoisted(() => ({
   blocked: new Set<FileHandle>(),
   handles: [] as FileHandle[],
   onOpen: undefined as (() => void) | undefined,
-  onClose: undefined as ((handle: FileHandle) => Promise<void>) | undefined,
+  onClose: undefined as (() => Promise<void>) | undefined,
 }));
 vi.mock("node:fs/promises", async (importOriginal) => {
   const original = await importOriginal<typeof import("node:fs/promises")>();
@@ -22,7 +22,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
       fault.handles.push(handle);
       fault.blocked.add(handle);
       handle.close = async () => {
-        await fault.onClose?.(handle);
+        await fault.onClose?.();
         if (fault.blocked.has(handle))
           throw new Error("controlled Cutter descriptor close failure");
         await close();
@@ -236,8 +236,11 @@ it("does not assign a peer's later cancellation to a descriptor that already fai
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  fault.onClose = async (handle) => {
-    if (handle === fault.handles[0]) return;
+  // Concurrent reads can reach close in a different order than open.
+  let closeAttempts = 0;
+  fault.onClose = async () => {
+    closeAttempts += 1;
+    if (closeAttempts === 1) return;
     entered();
     await gate;
   };

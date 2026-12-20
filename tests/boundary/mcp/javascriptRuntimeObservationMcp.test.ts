@@ -250,7 +250,6 @@ function registerRetainedRuntimeEvidence(
       },
     });
     expect(observedRuntime.isError).not.toBe(true);
-    await assertSdkObservationSchema(client, observedRuntime.structuredContent);
     expect(observedRuntime.structuredContent).toMatchObject({
       normalized_result: {
         target: {
@@ -289,8 +288,12 @@ function registerRetainedRuntimeEvidence(
       new Set(["Runtime.enable", "Debugger.enable"]),
     );
     const direct = await observeDirectly(inspector);
-    expect(direct.ok).toBe(true);
-    if (direct.ok) expect(evidenceId).toBe(direct.value.evidence_id);
+    if (!direct.ok) throw direct.error;
+    expect(evidenceId).toBe(direct.value.evidence_id);
+
+    // Schema compilation can block the loopback server past its HTTP keep-alive
+    // timeout. Finish both Inspector requests before compiling the SDK schema.
+    await assertSdkObservationSchema(client, observedRuntime.structuredContent);
   });
 }
 
